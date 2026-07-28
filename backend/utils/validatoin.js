@@ -5,17 +5,26 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Returns { valid, data, errors } — errors is a { field: message } map.
 function validateLead(body = {}) {
-  const errors = {};
+  const errors = {}; // we store all errors in this object here.
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   const budgetRange = body.budgetRange;
   const message = typeof body.message === 'string' ? body.message.trim() : '';
 
-  if (name.length < 3 || name.length > 100) errors.name = 'Name must be 3–100 characters';
-  if (!EMAIL_RE.test(email) || email.length > 200) errors.email = 'Enter a valid email';
-  if (!BUDGET_RANGES.includes(budgetRange)) errors.budgetRange = 'Select a budget range';
-  if (message.length > 1000) errors.message = 'Message must be ≤ 1000 characters';
+  if (name.length < 3 || name.length > 100) { 
+    errors.name = 'Name must be 3-100 characters';
+  }
+  if (!EMAIL_RE.test(email) || email.length > 200) {
+    errors.email = 'Enter a valid email';
+  }
+  if (!BUDGET_RANGES.includes(budgetRange)) {
+    errors.budgetRange = 'Select a budget range';
+  }
+  if (message.length > 1000) {
+    errors.message = 'Message must be ≤ 1000 characters';
+  }
 
+  // Object.keys(obj) is a static method that return a array of strings containing all the property names
   return {
     valid: Object.keys(errors).length === 0,
     data: { name, email: email.toLowerCase(), budgetRange, message },   // trimmed/normalized values
