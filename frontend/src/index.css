@@ -1,6 +1,26 @@
 @import "tailwindcss";
 
+/* Expose the design tokens below as Tailwind utilities (bg-page, text-heading,
+   border-line, bg-accent, ...). `inline` makes the utilities reference the CSS
+   variable itself, so the dark-mode overrides on :root apply automatically. */
+@theme inline {
+  --color-page: var(--bg);
+  --color-body: var(--text);
+  --color-heading: var(--text-h);
+  --color-line: var(--border);
+  --color-surface: var(--code-bg);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-bg);
+  --color-accent-line: var(--accent-border);
+
+  --font-sans: var(--sans);
+  --font-heading: var(--heading);
+}
+
 :root {
+  /* text colour that sits on top of --accent (light theme: white on purple) */
+  --accent-fg: #ffffff;
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -34,6 +54,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* the dark accent is light, so it needs dark text on top of it */
+    --accent-fg: #16171d;
     --text: #9ca3af;
     --text-h: #f3f4f6;
     --bg: #16171d;
@@ -54,5 +76,62 @@
 
 body {
   margin: 0;
+}
+
+html {
+  /* the "Get a quote" CTA jumps to #lead-form; offset for the sticky header */
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+::selection {
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+/* ---------------------------------------------------------------------------
+   Custom utilities (Tailwind 4 `@utility`) — usable as normal classes in JSX.
+   --------------------------------------------------------------------------- */
+
+/* Graph-paper grid, drawn with two gradients instead of an image.
+
+   Each gradient goes from the border colour to transparent, but BOTH colour
+   stops sit at 1px. With no gap between the stops there is nothing to blend,
+   so instead of a fade you get a hard edge: 1px of colour, then nothing.
+   That's a single line.
+
+   `background-size` then tiles that little 56x56 square across the element,
+   repeating the line every 56px. One gradient draws the vertical lines, the
+   other the horizontal ones. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Fades an element out toward its edges.
+
+   A mask keeps whatever is opaque and hides whatever is transparent. This one
+   is an ellipse anchored at the top centre: solid (visible) for the first 35%,
+   then fading to nothing by the edge — so the grid dissolves instead of
+   stopping at a hard line. */
+@utility fade-edges {
+  -webkit-mask-image: radial-gradient(
+    ellipse 65% 55% at 50% 0%,
+    #000 35%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 65% 55% at 50% 0%,
+    #000 35%,
+    transparent 100%
+  );
 }
 

@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# local config — .env.example is committed instead
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
